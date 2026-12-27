@@ -16,8 +16,8 @@
         <java.version>25</java.version>
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <!-- Paper API for Minecraft 26.2 (new build-numbered scheme) -->
-        <paper.version>26.2.build.65-beta</paper.version>
+        <!-- Paper API for Minecraft 26.4 (compatible with 26.3 & 26.4) -->
+        <paper.version>26.4.1.build.93-beta</paper.version>
     </properties>
 
     <repositories>

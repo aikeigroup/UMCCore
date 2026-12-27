@@ -7,8 +7,8 @@
 | Nama Plugin | UMCCore |
 | Base Package | `net.aikeigroup.umccore` |
 | Platform Target | Paper / Purpur (Bukkit API) |
-| Versi Minecraft | **26.2** (target utama, release stabil terbaru) — Dialog API tersedia native |
-| Java Version | Java 25 (Minecraft/Paper 26.2 dikompilasi ke bytecode Java 25) |
+| Versi Minecraft | **26.3 / 26.4** (target utama, Dialog API tersedia native) |
+| Java Version | Java 25 (Minecraft/Paper 26.x dikompilasi ke bytecode Java 25) |
 | Build System | Gradle (Kotlin DSL) atau Maven |
 | Tipe | All-in-one Performance + Optimization + UI Core |
 | Tanggal | 2026-07-25 |
@@ -418,7 +418,7 @@ Wajib disertakan:
 
 | Dependency | Tipe | Fungsi |
 |---|---|---|
-| Paper API 26.2 | required (provided) | Base API |
+| Paper API 26.4 (support 26.3 & 26.4) | required (provided) | Base API |
 | PlaceholderAPI | soft | Placeholder resolve & expansion |
 | Vault | soft | Economy & permission fallback |
 | LuckPerms | soft | Rank/permission |

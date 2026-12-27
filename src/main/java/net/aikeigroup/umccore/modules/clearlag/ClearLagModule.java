@@ -197,9 +197,7 @@ public final class ClearLagModule extends AbstractModule {
     }
 
     private boolean isHostile(Mob mob) {
-        return mob instanceof org.bukkit.entity.Monster
-                || mob instanceof org.bukkit.entity.Flying    // ghast, phantom
-                || mob instanceof org.bukkit.entity.Slime;
+        return mob instanceof org.bukkit.entity.Enemy;
     }
 
     private boolean isProtected(Entity e) {

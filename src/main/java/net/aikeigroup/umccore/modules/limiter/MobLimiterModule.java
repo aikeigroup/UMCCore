@@ -243,9 +243,7 @@ public final class MobLimiterModule extends AbstractModule {
 
     private Category categorize(Mob mob) {
         if (mob instanceof org.bukkit.entity.Ambient) return Category.AMBIENT;
-        if (mob instanceof org.bukkit.entity.Monster
-                || mob instanceof org.bukkit.entity.Flying
-                || mob instanceof org.bukkit.entity.Slime) {
+        if (mob instanceof org.bukkit.entity.Enemy) {
             return Category.HOSTILE;
         }
         return Category.PASSIVE;

@@ -27,7 +27,7 @@
 
 ## Teknis
 
-- Target **Paper 26.2**, **Java 25** (paper-api 26.2 = bytecode Java 25/major 69), build **Maven**.
+- Target **Paper 26.3 / 26.4**, **Java 25** (paper-api 26.x = bytecode Java 25/major 69), build **Maven**.
 - Package root: `net.aikeigroup.umccore`.
 - Teks pakai **MiniMessage** via `util/Text`.
 - Build: `mvn package` → `target/UMCCore-<version>.jar`.
@@ -45,7 +45,7 @@ M1 Core ✅ · M2 Performance/Optimisasi ✅ · M3 UI System ✅ · M4 Integrasi
 M5 Discord ✅ · M6 Docs & Polish ✅. Tambahan: GitHub Actions (build+release) ✅ & self
 auto-update ✅. Detail per-item di `PROGRESS.md`.
 
-Sisa: testing runtime di server Paper 26.2 asli (belum dijalankan — butuh server live).
+Sisa: testing runtime di server Paper 26.3/26.4 asli (belum dijalankan — butuh server live).
 
 ## Rilis (otomatis)
 

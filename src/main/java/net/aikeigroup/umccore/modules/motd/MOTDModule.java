@@ -120,9 +120,7 @@ public final class MOTDModule extends AbstractModule {
             // ServerListPingEvent has no per-player context; resolve server-scope
             // placeholders (null player) so %server_online% / %umccore_*% work.
             String text = plugin.text().resolve(null, frames.get(currentIndex).text());
-            // setMotd expects a legacy §-coded string; render MiniMessage then
-            // convert so colours/gradients/bold show up on the server list.
-            event.setMotd(net.aikeigroup.umccore.util.Text.legacy(plugin.text().render(null, text)));
+            event.motd(plugin.text().render(null, text));
         }
     }
 

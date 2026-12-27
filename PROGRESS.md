@@ -3,8 +3,23 @@
 > Status pengerjaan per-milestone & per-fitur. **Selalu update file ini setiap ada
 > perubahan.** Legend: ✅ selesai · 🚧 sedang dikerjakan · ⬜ belum · ⚠️ butuh perhatian.
 
-**Last updated:** 2026-08-31 (v1.3.7 — StaffChat: fix toggle mode chat interception & broadcast)
-**Target:** Paper 26.2 · Java 25 · Maven · package `net.aikeigroup.umccore`
+**Last updated:** 2026-12-27 (Support Paper 26.3 & 26.4 + audit codebase)
+**Target:** Paper 26.3 / 26.4 (`26.4.1.build.93-beta`) · Java 25 · Maven · package `net.aikeigroup.umccore`
+
+---
+
+## Support Paper 26.3 & 26.4 + Audit Codebase ✅
+- **Update Paper API**: `pom.xml` diupdate ke `26.4.1.build.93-beta` (`api-version: '1.21'` di `plugin.yml` tetap kompatibel penuh untuk Paper 26.3 & 26.4), dan lolos kompilasi terhadap `26.4.1.build.93-beta` maupun `26.3.build.278-stable`.
+- **Migrasi API yang deprecated / marked-for-removal di 26.4**:
+  - `ActionExecutor`: ganti `Sound.valueOf(...)` (marked for removal) ke `Registry.SOUND_EVENT.match(...)`.
+  - `IconFactory`: ganti `ItemMeta.setCustomModelData(Integer)` ke `CustomModelDataComponent`.
+  - `ClearLagModule`, `MobLimiterModule`, `MobPickupModule`: ganti `org.bukkit.entity.Flying` (marked for removal) ke `org.bukkit.entity.Enemy`.
+  - `MOTDModule`: ganti `ServerListPingEvent.setMotd(String)` ke Adventure `event.motd(Component)`.
+  - `StaffChatModule`: tambahkan `@SuppressWarnings("deprecation")` pada legacy bridge `AsyncPlayerChatEvent` dan pindahkan eksekusi `sendFromMinecraft` ke main thread via `scheduler.run(...)` agar aman untuk PlaceholderAPI dan `playSound`.
+- **Temuan Audit**:
+  - `config.yml`: tambahkan toggle `modules.motd: true` yang sebelumnya belum tercantum.
+  - `UIModule`: gunakan `runLaterTracked(...)` untuk `open-on-first-join` dan bersihkan semua alias command dari `knownCommands` saat `disable()`.
+  - `VersionCommand`: tampilkan status deteksi `Votifier` bersama integrasi lainnya.
 
 ---
 

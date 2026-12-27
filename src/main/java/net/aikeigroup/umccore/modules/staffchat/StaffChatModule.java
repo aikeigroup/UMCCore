@@ -232,7 +232,10 @@ public final class StaffChatModule extends AbstractModule {
                 if (raw == null || raw.isBlank()) {
                     raw = PlainTextComponentSerializer.plainText().serialize(event.originalMessage());
                 }
-                sendFromMinecraft(player, raw);
+                final String payload = raw;
+                // Dispatch broadcast/PAPI/sound to the main thread; AsyncChatEvent
+                // runs on an async chat thread.
+                scheduler.run(() -> sendFromMinecraft(player, payload));
             }
         }
 
@@ -245,6 +248,7 @@ public final class StaffChatModule extends AbstractModule {
             }
         }
 
+        @SuppressWarnings("deprecation")
         @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = false)
         public void onLegacyChatLowest(AsyncPlayerChatEvent event) {
             Player player = event.getPlayer();
@@ -257,6 +261,7 @@ public final class StaffChatModule extends AbstractModule {
             }
         }
 
+        @SuppressWarnings("deprecation")
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = false)
         public void onLegacyChatMonitor(AsyncPlayerChatEvent event) {
             Player player = event.getPlayer();
@@ -278,6 +283,7 @@ public final class StaffChatModule extends AbstractModule {
             }
         }
 
+        @SuppressWarnings("deprecation")
         private void clearRecipients(AsyncPlayerChatEvent event) {
             try {
                 event.getRecipients().clear();

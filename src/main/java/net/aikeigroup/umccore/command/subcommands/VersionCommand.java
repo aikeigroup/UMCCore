@@ -45,6 +45,7 @@ public final class VersionCommand implements SubCommand {
         sender.sendMessage(flag("LuckPerms", i.hasLuckPerms()));
         sender.sendMessage(flag("DiscordSRV", i.hasDiscordSrv()));
         sender.sendMessage(flag("Floodgate", i.hasFloodgate()));
+        sender.sendMessage(flag("Votifier", i.hasVotifier()));
     }
 
     private net.kyori.adventure.text.Component flag(String label, boolean present) {

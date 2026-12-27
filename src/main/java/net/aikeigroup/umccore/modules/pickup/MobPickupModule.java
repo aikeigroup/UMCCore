@@ -321,9 +321,7 @@ public final class MobPickupModule extends AbstractModule {
     }
 
     private boolean isHostile(Mob mob) {
-        return mob instanceof org.bukkit.entity.Monster
-                || mob instanceof org.bukkit.entity.Flying
-                || mob instanceof org.bukkit.entity.Slime;
+        return mob instanceof org.bukkit.entity.Enemy;
     }
 
     private void feedback(Player player, String key) {

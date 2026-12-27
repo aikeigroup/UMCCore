@@ -28,7 +28,7 @@ import java.util.Map;
 public final class UIModule extends AbstractModule {
 
     /** Commands we registered, so we can pull them back out on disable. */
-    private final List<String> registeredCommands = new ArrayList<>();
+    private final List<Command> registeredCommands = new ArrayList<>();
 
     public UIModule() {
         super("ui");
@@ -93,7 +93,7 @@ public final class UIModule extends AbstractModule {
                 }
             };
             map.register("umccore", command);
-            registeredCommands.add(primary);
+            registeredCommands.add(command);
         }
     }
 
@@ -112,7 +112,7 @@ public final class UIModule extends AbstractModule {
                     return;
                 }
                 // Slight delay so the client is fully in-world before the dialog.
-                scheduler.runLater(() -> {
+                runLaterTracked(() -> {
                     if (player.isOnline()) {
                         plugin.menuService().open(player, target);
                     }
@@ -123,19 +123,22 @@ public final class UIModule extends AbstractModule {
 
     @Override
     protected void disable() {
-        // Pull our menu-opening commands back out of the command map on reload.
+        // Pull our menu-opening commands (and their aliases) back out on reload.
         if (registeredCommands.isEmpty()) {
             return;
         }
         CommandMap map = plugin.getServer().getCommandMap();
         var known = map.getKnownCommands();
-        for (String name : registeredCommands) {
-            Command c = map.getCommand(name);
-            if (c != null) {
-                c.unregister(map);
+        for (Command c : registeredCommands) {
+            c.unregister(map);
+            String primary = c.getName().toLowerCase(Locale.ROOT);
+            known.remove(primary);
+            known.remove("umccore:" + primary);
+            for (String alias : c.getAliases()) {
+                String lower = alias.toLowerCase(Locale.ROOT);
+                known.remove(lower);
+                known.remove("umccore:" + lower);
             }
-            known.remove(name);
-            known.remove("umccore:" + name);
         }
         registeredCommands.clear();
     }

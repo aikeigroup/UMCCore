@@ -10,6 +10,8 @@ import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -180,12 +182,35 @@ public final class ActionExecutor {
     }
 
     private void playSound(Player player, String key) {
-        try {
-            Sound sound = Sound.valueOf(key.toUpperCase(Locale.ROOT));
+        Sound sound = resolveSound(key);
+        if (sound != null) {
             player.playSound(player.getLocation(), sound, 1f, 1f);
-        } catch (IllegalArgumentException e) {
+        } else {
             plugin.getLogger().warning("Unknown sound in menu action: " + key);
         }
+    }
+
+    private Sound resolveSound(String key) {
+        if (key == null || key.isBlank()) {
+            return null;
+        }
+        String trimmed = key.trim().toLowerCase(Locale.ROOT);
+        NamespacedKey ns = NamespacedKey.fromString(trimmed);
+        if (ns != null) {
+            Sound direct = Registry.SOUND_EVENT.get(ns);
+            if (direct != null) {
+                return direct;
+            }
+        }
+        // Support legacy enum-style names (e.g. ENTITY_EXPERIENCE_ORB_PICKUP).
+        String normalized = trimmed.replace('.', '_');
+        for (Sound candidate : Registry.SOUND_EVENT) {
+            NamespacedKey candidateKey = Registry.SOUND_EVENT.getKey(candidate);
+            if (candidateKey != null && candidateKey.getKey().replace('.', '_').equals(normalized)) {
+                return candidate;
+            }
+        }
+        return null;
     }
 
     private void teleport(Player player, String spec) {

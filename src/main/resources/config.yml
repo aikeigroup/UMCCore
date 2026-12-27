@@ -26,6 +26,8 @@ modules:
   mobxp: true
   # Animated, per-player action bar.
   actionbar: true
+  # Live, rotating server-list MOTD (tuned in motd.yml).
+  motd: true
   # DiscordSRV real-time status embed.
   discord: true
   # Post a Discord embed on each vote (needs NuVotifier/Votifier + DiscordSRV).

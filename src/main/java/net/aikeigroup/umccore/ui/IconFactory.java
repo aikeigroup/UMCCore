@@ -52,7 +52,9 @@ public final class IconFactory {
         if (customModelData >= 0) {
             ItemMeta meta = item.getItemMeta();
             if (meta != null) {
-                meta.setCustomModelData(customModelData);
+                var cmd = meta.getCustomModelDataComponent();
+                cmd.setFloats(java.util.List.of((float) customModelData));
+                meta.setCustomModelDataComponent(cmd);
                 item.setItemMeta(meta);
             }
         }
