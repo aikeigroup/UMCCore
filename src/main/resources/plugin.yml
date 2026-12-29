@@ -37,6 +37,7 @@ permissions:
       umccore.command.*: true
       umccore.menu.*: true
       umccore.staffchat.*: true
+      umccore.pickup.*: true
   umccore.command.*:
     description: Grants every UMCCore command.
     default: op
@@ -94,6 +95,14 @@ permissions:
   umccore.stacker.unstack:
     description: Use the unstack tool to break a mob stack apart.
     default: op
+  umccore.pickup.*:
+    description: Full access to mob and boat pickup.
+    default: op
+    children:
+      umccore.pickup.use: true
+      umccore.pickup.hostile: true
+      umccore.pickup.boat: true
+      umccore.pickup.mob.*: true
   umccore.pickup.use:
     description: Pick up and carry mobs on your head.
     default: op
@@ -101,7 +110,7 @@ permissions:
     description: Also pick up hostile mobs (requires umccore.pickup.use).
     default: op
   umccore.pickup.boat:
-    description: Also pick up boats (requires umccore.pickup.use).
+    description: Pick up and carry boats on your head.
     default: op
   umccore.pickup.mob.*:
     description: Pick up any mob type when per-mob-permission is enabled.

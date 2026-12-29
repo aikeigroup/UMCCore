@@ -132,9 +132,6 @@ public final class MobPickupModule extends AbstractModule {
                 return;
             }
             Player player = event.getPlayer();
-            if (!player.hasPermission("umccore.pickup.use")) {
-                return;
-            }
             if (requireSneak && !player.isSneaking()) {
                 return;
             }
@@ -151,6 +148,15 @@ public final class MobPickupModule extends AbstractModule {
             if (isCarrying(player)) {
                 event.setCancelled(true);
                 dropCarried(player);
+                return;
+            }
+
+            if (target instanceof Boat) {
+                if (!player.hasPermission("umccore.pickup.boat")) {
+                    feedback(player, "pickup.no-boat-perm");
+                    return;
+                }
+            } else if (!player.hasPermission("umccore.pickup.use")) {
                 return;
             }
 
@@ -502,10 +508,6 @@ public final class MobPickupModule extends AbstractModule {
             }
             if (!player.hasPermission("umccore.pickup.boat")) {
                 feedback(player, "pickup.no-boat-perm");
-                return false;
-            }
-            if (perMobPermission && !player.hasPermission("umccore.pickup.mob." + type)) {
-                feedback(player, "pickup.no-mob-perm");
                 return false;
             }
             return !isBoatCarried(boat) && !boat.isInsideVehicle() && boat.getPassengers().isEmpty();

@@ -11,8 +11,8 @@
 #                                      bar (full -> low -> full ...); release to
 #                                      throw the mob with that power. Time your
 #                                      release for the distance you want.
-#  Requires permission umccore.pickup.use (hostile mobs also need
-#  umccore.pickup.hostile; boats also need umccore.pickup.boat).
+#  Requires permission umccore.pickup.use for mobs (hostile mobs also need
+#  umccore.pickup.hostile) and umccore.pickup.boat for boats.
 # ==========================================================================
 
 # Require sneaking to PICK UP. Default false because sneak is used for the
@@ -47,7 +47,7 @@ allow-passive: true
 allow-hostile: true
 
 # Allow picking up boats (including chest boats and rafts).
-# Requires umccore.pickup.boat (in addition to umccore.pickup.use).
+# Requires umccore.pickup.boat.
 allow-boats: true
 
 # Keep carrying the mob/boat when the player teleports (commands, portals, etc.).
