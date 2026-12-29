@@ -17,6 +17,7 @@ pickup:
   charge: "<gray>Throw power</gray> <white>[</white>{bar}<white>]</white> <yellow><bold>{percent}%</bold></yellow>"
   not-allowed: "<red>That mob can't be picked up.</red>"
   no-hostile-perm: "<red>You can't pick up hostile mobs.</red>"
+  no-boat-perm: "<red>You can't pick up boats.</red>"
   no-mob-perm: "<red>You can't pick up this type of mob.</red>"
 
 # Mob limiter feedback. Tokens: {scope} (category or "total"), {count}, {limit}.

@@ -372,6 +372,10 @@ public final class MobPickupModule extends AbstractModule {
                 feedback(player, "pickup.not-allowed");
                 return false;
             }
+            if (!player.hasPermission("umccore.pickup.boat")) {
+                feedback(player, "pickup.no-boat-perm");
+                return false;
+            }
             if (perMobPermission && !player.hasPermission("umccore.pickup.mob." + type)) {
                 feedback(player, "pickup.no-mob-perm");
                 return false;
