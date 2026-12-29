@@ -3,7 +3,7 @@
 > Status pengerjaan per-milestone & per-fitur. **Selalu update file ini setiap ada
 > perubahan.** Legend: ✅ selesai · 🚧 sedang dikerjakan · ⬜ belum · ⚠️ butuh perhatian.
 
-**Last updated:** 2026-12-29 (v1.3.11 — Add umccore.pickup.boat permission)
+**Last updated:** 2026-12-29 (v1.3.12 — Fix boat pickup visual positioning above head)
 **Target:** Paper 26.3 / 26.4 (`26.4.1.build.93-beta`) · Java 25 · Maven · package `net.aikeigroup.umccore`
 
 ---
