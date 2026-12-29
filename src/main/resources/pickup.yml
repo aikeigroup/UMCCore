@@ -1,10 +1,10 @@
 # ==========================================================================
 #  UMCCore — Mob Pickup (pickup.yml)
-#  Pick up a mob and carry it on your head, then drop it.
+#  Pick up a mob or boat and carry it on your head, then drop it.
 #  Disable with modules.pickup: false in config.yml.
 #
 #  How to use (in game):
-#   - Right-click a mob (empty hand) to lift it onto your head.
+#   - Right-click a mob or boat (empty hand) to lift it onto your head.
 #   - While carrying:
 #       * quick tap sneak (shift)  -> drop the mob in front of you
 #       * hold sneak               -> a throw-power bar oscillates on the action
@@ -45,6 +45,12 @@ per-mob-permission: false
 # Which mob categories may be picked up.
 allow-passive: true
 allow-hostile: true
+
+# Allow picking up boats (including chest boats and rafts).
+allow-boats: true
+
+# Keep carrying the mob/boat when the player teleports (commands, portals, etc.).
+carry-on-teleport: true
 
 # Optional: only pick up mobs at or below this health (0 = no limit). Useful to
 # stop players lifting full-health bosses/minibosses.
