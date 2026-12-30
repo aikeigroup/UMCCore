@@ -1,5 +1,6 @@
 package net.aikeigroup.umccore.modules.pickup;
 
+import io.papermc.paper.entity.TeleportFlag;
 import net.aikeigroup.umccore.core.AbstractModule;
 import net.aikeigroup.umccore.util.Text;
 import org.bukkit.Location;
@@ -244,7 +245,7 @@ public final class MobPickupModule extends AbstractModule {
             }
             Boat boat = carriedBoats.get(playerId);
             if (boat != null && boat.isValid() && !boat.isDead()) {
-                boat.teleport(to);
+                teleportBoat(boat, to);
                 carried.add(boat);
             }
             if (carried.isEmpty()) {
@@ -334,7 +335,7 @@ public final class MobPickupModule extends AbstractModule {
             }
             boat.setGravity(false);
             boat.setVelocity(new Vector(0, 0, 0));
-            boat.teleport(boatHeadLocation(player));
+            teleportBoat(boat, boatHeadLocation(player));
         }
     }
 
@@ -397,7 +398,7 @@ public final class MobPickupModule extends AbstractModule {
                 continue;
             }
             if (entity instanceof Boat boat) {
-                boat.teleport(boatHeadLocation(player));
+                teleportBoat(boat, boatHeadLocation(player));
                 continue;
             }
             boolean sameWorld = entity.getWorld().equals(destination.getWorld());
@@ -424,11 +425,39 @@ public final class MobPickupModule extends AbstractModule {
         return loc;
     }
 
+    private static boolean teleportBoat(Boat boat, Location target) {
+        if (boat.getPassengers().isEmpty()) {
+            return boat.teleport(target);
+        }
+        if (boat.getWorld().equals(target.getWorld())) {
+            return boat.teleport(target, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+        }
+        // Cross-world: detach passengers, teleport boat and passengers, then re-seat.
+        List<Entity> passengers = new ArrayList<>(boat.getPassengers());
+        for (Entity p : passengers) {
+            boat.removePassenger(p);
+        }
+        if (!boat.teleport(target)) {
+            for (Entity p : passengers) {
+                if (p.isValid() && !p.isDead()) {
+                    boat.addPassenger(p);
+                }
+            }
+            return false;
+        }
+        for (Entity p : passengers) {
+            if (p.isValid() && !p.isDead() && p.teleport(target)) {
+                boat.addPassenger(p);
+            }
+        }
+        return true;
+    }
+
     private void pickUp(Player player, Entity entity) {
         if (entity instanceof Boat boat) {
             boat.setGravity(false);
             boat.setVelocity(new Vector(0, 0, 0));
-            if (boat.teleport(boatHeadLocation(player))) {
+            if (teleportBoat(boat, boatHeadLocation(player))) {
                 carriedBoats.put(player.getUniqueId(), boat);
                 feedback(player, "pickup.picked");
             } else {
@@ -446,15 +475,16 @@ public final class MobPickupModule extends AbstractModule {
     }
 
     private void releaseEntity(Player player, Entity entity, double throwPower) {
+        Location target = player.getEyeLocation().add(player.getLocation().getDirection());
         if (entity instanceof Boat boat) {
             boat.setGravity(true);
+            teleportBoat(boat, target);
         } else {
             carriedMobs.remove(player.getUniqueId(), entity);
             recentlyDismounted.remove(player.getUniqueId());
             player.removePassenger(entity);
+            entity.teleport(target);
         }
-        Location target = player.getEyeLocation().add(player.getLocation().getDirection());
-        entity.teleport(target);
         if (throwPower > 0) {
             Vector velocity = player.getLocation().getDirection().normalize()
                     .multiply(throwPower).add(new Vector(0, 0.35, 0));
@@ -551,7 +581,8 @@ public final class MobPickupModule extends AbstractModule {
                 feedback(player, "pickup.no-boat-perm");
                 return false;
             }
-            return !isBoatCarried(boat) && !boat.isInsideVehicle() && boat.getPassengers().isEmpty();
+            boolean hasPlayerPassenger = boat.getPassengers().stream().anyMatch(p -> p instanceof Player);
+            return !isBoatCarried(boat) && !boat.isInsideVehicle() && !hasPlayerPassenger;
         }
         if (!(entity instanceof Mob mob)) {
             return false;
