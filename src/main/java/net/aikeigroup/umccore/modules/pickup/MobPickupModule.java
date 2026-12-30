@@ -47,6 +47,7 @@ public final class MobPickupModule extends AbstractModule {
     private boolean allowPassive;
     private boolean allowBoats;
     private boolean carryOnTeleport;
+    private boolean carryOnCrossWorldTeleport;
     private boolean requireEmptyHand;
     private boolean perMobPermission;
     private double maxHealth;
@@ -106,6 +107,7 @@ public final class MobPickupModule extends AbstractModule {
         allowPassive = config().getBoolean("allow-passive", true);
         allowBoats = config().getBoolean("allow-boats", true);
         carryOnTeleport = config().getBoolean("carry-on-teleport", true);
+        carryOnCrossWorldTeleport = config().getBoolean("carry-on-cross-world-teleport", false);
         requireEmptyHand = config().getBoolean("require-empty-hand", true);
         perMobPermission = config().getBoolean("per-mob-permission", false);
         maxHealth = config().getDouble("max-health", 0); // 0 = no limit
@@ -217,15 +219,26 @@ public final class MobPickupModule extends AbstractModule {
 
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void onTeleport(PlayerTeleportEvent event) {
-            if (!carryOnTeleport) {
-                return;
-            }
             Location to = event.getTo();
             if (to == null || event.getCause() == PlayerTeleportEvent.TeleportCause.SPECTATE) {
                 return;
             }
             Player player = event.getPlayer();
             UUID playerId = player.getUniqueId();
+            boolean crossWorld = to.getWorld() != null
+                    && !to.getWorld().equals(event.getFrom().getWorld());
+            if (!carryOnTeleport || (crossWorld && !carryOnCrossWorldTeleport)) {
+                charging.remove(playerId);
+                pendingTeleports.remove(playerId);
+                DismountedCarry dismounted = recentlyDismounted.remove(playerId);
+                boolean hadCarried = isCarrying(player) || (dismounted != null
+                        && System.currentTimeMillis() - dismounted.atMs() <= TELEPORT_RECOVER_WINDOW_MS);
+                dropCarried(player);
+                if (hadCarried && crossWorld && !carryOnCrossWorldTeleport) {
+                    feedback(player, "pickup.cross-world-dropped");
+                }
+                return;
+            }
             List<Entity> carried = new ArrayList<>();
             for (Entity passenger : new ArrayList<>(player.getPassengers())) {
                 if (isCarryable(passenger)) {

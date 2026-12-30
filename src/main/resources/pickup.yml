@@ -53,6 +53,11 @@ allow-boats: true
 # Keep carrying the mob/boat when the player teleports (commands, portals, etc.).
 carry-on-teleport: true
 
+# Allow carrying the mob/boat across worlds during a teleport.
+# When false, the carried mob/boat is dropped in the origin world instead of
+# following the player to another world (prevents bringing mobs to spawn).
+carry-on-cross-world-teleport: false
+
 # Optional: only pick up mobs at or below this health (0 = no limit). Useful to
 # stop players lifting full-health bosses/minibosses.
 max-health: 0

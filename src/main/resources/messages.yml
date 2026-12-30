@@ -19,6 +19,7 @@ pickup:
   no-hostile-perm: "<red>You can't pick up hostile mobs.</red>"
   no-boat-perm: "<red>You can't pick up boats.</red>"
   no-mob-perm: "<red>You can't pick up this type of mob.</red>"
+  cross-world-dropped: "<yellow>Dropped — can't carry across worlds.</yellow>"
 
 # Mob limiter feedback. Tokens: {scope} (category or "total"), {count}, {limit}.
 # MiniMessage: <bold>, <gradient>, <#hex> etc. all work.
