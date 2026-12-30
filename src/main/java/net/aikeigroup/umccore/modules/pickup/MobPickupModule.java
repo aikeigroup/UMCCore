@@ -253,7 +253,12 @@ public final class MobPickupModule extends AbstractModule {
 
             charging.remove(playerId);
             boolean alreadyPending = pendingTeleports.containsKey(playerId);
-            pendingTeleports.computeIfAbsent(playerId, k -> new ArrayList<>()).addAll(carried);
+            List<Entity> pending = pendingTeleports.computeIfAbsent(playerId, k -> new ArrayList<>());
+            for (Entity entity : carried) {
+                if (!pending.contains(entity)) {
+                    pending.add(entity);
+                }
+            }
 
             if (!alreadyPending) {
                 runLaterTracked(() -> reattachAfterTeleport(playerId), 5L);
@@ -413,7 +418,8 @@ public final class MobPickupModule extends AbstractModule {
 
     private static Location boatHeadLocation(Player player) {
         Location loc = player.getLocation();
-        loc.add(0, player.getHeight() + 0.25, 0);
+        double upwardLead = Math.max(0.0, player.getVelocity().getY());
+        loc.add(0, player.getHeight() + 0.70 + upwardLead, 0);
         loc.setPitch(0f);
         return loc;
     }
