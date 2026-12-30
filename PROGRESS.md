@@ -3,7 +3,7 @@
 > Status pengerjaan per-milestone & per-fitur. **Selalu update file ini setiap ada
 > perubahan.** Legend: ✅ selesai · 🚧 sedang dikerjakan · ⬜ belum · ⚠️ butuh perhatian.
 
-**Last updated:** 2026-12-30 (v1.3.13 — Allow umccore.pickup.boat independently of umccore.pickup.use)
+**Last updated:** 2026-12-30 (v1.3.14 — Recover carried mobs ejected before PlayerTeleportEvent)
 **Target:** Paper 26.3 / 26.4 (`26.4.1.build.93-beta`) · Java 25 · Maven · package `net.aikeigroup.umccore`
 
 ---

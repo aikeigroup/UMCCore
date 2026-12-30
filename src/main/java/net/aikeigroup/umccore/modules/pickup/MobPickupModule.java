@@ -67,6 +67,16 @@ public final class MobPickupModule extends AbstractModule {
     /** Boats carried above a player's head (boats do not render reliably as player passengers). */
     private final Map<UUID, Boat> carriedBoats = new ConcurrentHashMap<>();
 
+    /** Mobs currently carried by a player (used to recover if a teleport command ejects passengers before PlayerTeleportEvent). */
+    private final Map<UUID, Entity> carriedMobs = new ConcurrentHashMap<>();
+
+    /** Mobs unexpectedly dismounted just before a teleport (e.g. /tp, /tpa, /home). */
+    private final Map<UUID, DismountedCarry> recentlyDismounted = new ConcurrentHashMap<>();
+
+    private record DismountedCarry(Entity entity, long atMs) {}
+
+    private static final long TELEPORT_RECOVER_WINDOW_MS = 3000L;
+
     /** Per-player charge state while holding sneak. */
     private static final class ChargeSession {
         final long startMs;
@@ -116,6 +126,8 @@ public final class MobPickupModule extends AbstractModule {
     protected void disable() {
         charging.clear();
         pendingTeleports.clear();
+        carriedMobs.clear();
+        recentlyDismounted.clear();
         for (Boat boat : carriedBoats.values()) {
             if (boat.isValid()) {
                 boat.setGravity(true);
@@ -216,10 +228,19 @@ public final class MobPickupModule extends AbstractModule {
             List<Entity> carried = new ArrayList<>();
             for (Entity passenger : new ArrayList<>(player.getPassengers())) {
                 if (isCarryable(passenger)) {
+                    carriedMobs.remove(playerId, passenger);
                     player.removePassenger(passenger);
                     passenger.teleport(to);
                     carried.add(passenger);
                 }
+            }
+            DismountedCarry dismounted = recentlyDismounted.remove(playerId);
+            if (dismounted != null
+                    && System.currentTimeMillis() - dismounted.atMs() <= TELEPORT_RECOVER_WINDOW_MS
+                    && dismounted.entity().isValid() && !dismounted.entity().isDead()
+                    && !carried.contains(dismounted.entity())) {
+                dismounted.entity().teleport(to);
+                carried.add(dismounted.entity());
             }
             Boat boat = carriedBoats.get(playerId);
             if (boat != null && boat.isValid() && !boat.isDead()) {
@@ -235,7 +256,7 @@ public final class MobPickupModule extends AbstractModule {
             pendingTeleports.computeIfAbsent(playerId, k -> new ArrayList<>()).addAll(carried);
 
             if (!alreadyPending) {
-                runLaterTracked(() -> reattachAfterTeleport(playerId), 2L);
+                runLaterTracked(() -> reattachAfterTeleport(playerId), 5L);
             }
         }
 
@@ -256,7 +277,13 @@ public final class MobPickupModule extends AbstractModule {
         @EventHandler
         public void onDismount(EntityDismountEvent event) {
             if (event.getDismounted() instanceof Player player && isCarryable(event.getEntity())) {
-                charging.remove(player.getUniqueId());
+                UUID playerId = player.getUniqueId();
+                charging.remove(playerId);
+                Entity entity = event.getEntity();
+                if (carriedMobs.remove(playerId, entity) && carryOnTeleport
+                        && entity.isValid() && !entity.isDead()) {
+                    recentlyDismounted.put(playerId, new DismountedCarry(entity, System.currentTimeMillis()));
+                }
             }
         }
 
@@ -266,6 +293,8 @@ public final class MobPickupModule extends AbstractModule {
             UUID playerId = event.getPlayer().getUniqueId();
             charging.remove(playerId);
             pendingTeleports.remove(playerId);
+            carriedMobs.remove(playerId);
+            recentlyDismounted.remove(playerId);
             dropCarried(event.getPlayer());
         }
     }
@@ -373,7 +402,9 @@ public final class MobPickupModule extends AbstractModule {
                 }
             }
             if (!entity.isInsideVehicle() && entity.getPassengers().isEmpty()) {
-                player.addPassenger(entity);
+                if (player.addPassenger(entity)) {
+                    carriedMobs.put(playerId, entity);
+                }
             }
         }
     }
@@ -402,6 +433,8 @@ public final class MobPickupModule extends AbstractModule {
         // Mobs ride the player's head as a native passenger.
         boolean ok = player.addPassenger(entity);
         if (ok) {
+            carriedMobs.put(player.getUniqueId(), entity);
+            recentlyDismounted.remove(player.getUniqueId());
             feedback(player, "pickup.picked");
         }
     }
@@ -410,6 +443,8 @@ public final class MobPickupModule extends AbstractModule {
         if (entity instanceof Boat boat) {
             boat.setGravity(true);
         } else {
+            carriedMobs.remove(player.getUniqueId(), entity);
+            recentlyDismounted.remove(player.getUniqueId());
             player.removePassenger(entity);
         }
         Location target = player.getEyeLocation().add(player.getLocation().getDirection());
